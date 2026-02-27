@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CursosApp | Inicio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ══════════════════ NAVBAR ══════════════════ -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="/">Cursos<span>App</span></a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="#cursos">Cursos</a></li>
+      </ul>
+      <!-- Botones (se reemplazan por main.js si hay sesión activa) -->
+      <div id="navAcciones" class="d-flex align-items-center flex-wrap gap-1">
+        <a class="nav-link btn-nav-login"    href="/login.html"><i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión</a>
+        <a class="nav-link btn-nav-register" href="/registro.html"><i class="bi bi-person-plus me-1"></i>Nuevo Usuario</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge"><i class="bi bi-stars me-1"></i>Plataforma de aprendizaje #1</div>
+    <h1>Aprende las habilidades<br/>del <span>futuro</span></h1>
+    <p>Accede a cursos de calidad impartidos por expertos en tecnología, diseño y negocios.</p>
+    <a href="#cursos" class="btn btn-lg px-5 fw-bold"
+       style="background:var(--primary);color:#fff;border-radius:30px;">
+      <i class="bi bi-rocket-takeoff me-2"></i>Ver Cursos
+    </a>
+    <div class="stats">
+      <div class="stat-item"><h3>500+</h3><p>Cursos disponibles</p></div>
+      <div class="stat-item"><h3>12k+</h3><p>Estudiantes activos</p></div>
+      <div class="stat-item"><h3>98%</h3><p>Satisfacción</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ CURSOS ══════════════════ -->
+<section id="cursos">
+  <div class="container">
+    <div class="section-title">
+      <h2>Nuestros <span>Cursos</span></h2>
+      <div class="underline-pill"></div>
+      <p>Explora nuestra selección de cursos actualizados para impulsar tu carrera.</p>
+    </div>
+  </div>
+
+  <div class="container cards-section">
+    <!-- Spinner mientras carga -->
+    <div class="loading-center" id="spinner">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+    <!-- Grid de cards -->
+    <div class="row g-4" id="cursosGrid"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer>
+  <p>© 2024 <span>CursosApp</span> — Todos los derechos reservados.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="main.js"></script>
+<script>
+  const COLORES = ['#f0eeff','#fff0f3','#e8f7ef','#fff8e1','#e3f2fd','#fce4ec'];
+  const EMOJIS  = ['💻','🎨','🗄️','⚛️','📊','📱'];
+
+  async function cargarCursos() {
+    try {
+      const res    = await fetch('/api/cursos');
+      const cursos = await res.json();
+
+      document.getElementById('spinner').style.display = 'none';
+      const grid = document.getElementById('cursosGrid');
+
+      if (!cursos.length) {
+        grid.innerHTML = '<p class="text-center text-muted col-12">No hay cursos registrados aún.</p>';
+        return;
+      }
+
+      cursos.forEach((c, i) => {
+        const col = document.createElement('div');
+        col.className = 'col-12 col-sm-6 col-lg-4';
+        col.innerHTML = `
+          <div class="card course-card">
+            <div class="card-img-placeholder" style="background:${COLORES[i % COLORES.length]}">
+              ${EMOJIS[i % EMOJIS.length]}
+            </div>
+            <div class="card-body d-flex flex-column gap-2 p-4">
+              <span class="badge-cat">${c.categoria || 'General'}</span>
+              <h5 class="card-title fw-bold mb-0">${c.nombre}</h5>
+              <p class="text-muted mb-0" style="font-size:.87rem;line-height:1.5">
+                ${c.descripcion || ''}
+              </p>
+              <div style="font-size:.85rem;color:#888">
+                <i class="bi bi-person-fill me-1 text-primary"></i>${c.instructor}
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-auto pt-2">
+                <span class="price-tag">
+                  ${c.precio > 0 ? '$' + parseFloat(c.precio).toFixed(2) : 'Gratis'}
+                </span>
+                <a href="#" class="btn-enroll">Inscribirse</a>
+              </div>
+            </div>
+          </div>`;
+        grid.appendChild(col);
+      });
+
+    } catch (e) {
+      document.getElementById('spinner').innerHTML =
+        '<p class="text-danger">Error al cargar los cursos. ¿Está corriendo el servidor?</p>';
+    }
+  }
+
+  cargarCursos();
+</script>
+</body>
+</html>
